@@ -1,0 +1,38 @@
+services:
+  db:
+    image: timescale/timescaledb-ha:pg17
+    container_name: stocksentry-db
+    environment:
+      POSTGRES_USER: stocksentry
+      POSTGRES_PASSWORD: stocksentry_dev_password
+      POSTGRES_DB: stocksentry
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: stocksentry-api
+    environment:
+      DATABASE_URL: postgresql://stocksentry:stocksentry_dev_password@db:5432/stocksentry
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    container_name: stocksentry-web
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
